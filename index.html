@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FileFlow — File Manager</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="#dashboard"><span class="brand-mark">▰<i>▰</i></span><span>FileFlow<small>File manager</small></span></a>
+  <nav aria-label="Main navigation">
+    <span class="nav-label">WORKSPACE</span>
+    <a class="nav-link active" href="#dashboard"><span>◫</span> Dashboard</a>
+    <a class="nav-link" href="#files"><span>▤</span> My files</a>
+    <a class="nav-link" href="#organiser"><span>✦</span> Auto organiser</a>
+    <a class="nav-link" href="#duplicates"><span>◈</span> Duplicate finder</a>
+    <a class="nav-link" href="#storage"><span>◔</span> Storage analytics</a>
+    <span class="nav-label">MANAGE</span>
+    <a class="nav-link" href="#activity"><span>◷</span> Recent activity</a>
+    <a class="nav-link" href="#settings"><span>⚙</span> Settings</a>
+  </nav>
+  <div class="side-bottom"><span class="status-dot"></span><span id="modeLabel">Web mode</span><small>Private by design</small></div>
+</aside>
+<main id="dashboard">
+  <header class="topbar"><div><h1>Dashboard</h1><p>Manage and organise your files.</p></div><button class="secondary" id="clearBtn" disabled>Clear scan</button></header>
+  <section class="hero glass"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Everything in its place.</h2><p>Scan a folder, find duplicates and organise your files without changing the originals.</p><p id="selectedFolder" class="folder-label">No folder selected</p></div><div class="hero-action"><button class="primary" id="scanBtn">＋ Scan folder</button><button class="secondary" id="localScanBtn" hidden>Open local folder</button><small id="scanHint">Choose a folder on your device</small></div></section>
+  <div class="progress-area" id="progressArea" hidden><div class="progress-label"><span id="progressText">Scanning…</span><span id="progressPercent"></span></div><progress id="scanProgress" max="100" value="0"></progress></div>
+  <section class="stats" aria-label="Scan summary">
+    <article class="glass stat"><span class="stat-icon blue">▤</span><p>Total files</p><strong id="totalFiles">0</strong><small>In selected folder</small></article>
+    <article class="glass stat"><span class="stat-icon purple">▱</span><p>Folders</p><strong id="totalFolders">0</strong><small>Including scanned root</small></article>
+    <article class="glass stat"><span class="stat-icon teal">◔</span><p>Storage used</p><strong id="storageUsed">0 B</strong><small>Scanned files only</small></article>
+    <article class="glass stat"><span class="stat-icon gold">◈</span><p>Duplicate copies</p><strong id="duplicateFiles">0</strong><small id="dupHint">Identical content</small></article>
+  </section>
+  <div class="dashboard-grid">
+    <section class="glass panel"><h2>Quick actions</h2><div class="quick-grid">
+      <a href="#files">▤ <span>Browse files</span></a><a href="#organiser">✦ <span>Organise files</span></a>
+      <a href="#duplicates">◈ <span>Find duplicates</span></a><a href="#storage">◔ <span>Storage analysis</span></a>
+    </div><div class="notice"><span>✓</span> Your files stay on your device. No cloud upload.</div></section>
+    <section class="glass panel"><h2>File categories</h2><div id="categories" class="categories"><p class="empty">Scan a folder to see the breakdown.</p></div></section>
+  </div>
+  <section id="files" class="glass panel"><div class="section-head"><h2>My files</h2><span id="fileCount" class="tag">0 files</span></div>
+    <div class="toolbar"><input id="fileSearch" placeholder="Search files or folders…" aria-label="Search files"><select id="fileFilter" aria-label="Category"><option value="all">All categories</option></select><select id="fileSort" aria-label="Sort files"><option value="default">Sort by</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="type">File type</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Location</th><th>Modified</th><th>Action</th></tr></thead><tbody id="fileTableBody"><tr><td colspan="6" class="empty">Scan a folder to view files.</td></tr></tbody></table></div>
+    <div class="pagination"><span id="pageInfo"></span><button id="prevPage" class="secondary" disabled>Previous</button><button id="nextPage" class="secondary" disabled>Next</button></div>
+  </section>
+  <section id="organiser" class="glass panel"><div class="section-head"><h2>Smart auto organiser</h2><span class="tag" id="organiserStatus">Waiting for scan</span></div><p class="muted">Review the proposed folders before exporting organised copies. Duplicate names are renamed automatically.</p>
+    <div class="organiser-tools"><label>Group by <select id="groupRule"><option value="category">File category</option><option value="extension">File extension</option><option value="date">Modified year / month</option><option value="size">File size</option></select></label><button id="previewOrganiserBtn" class="primary" disabled>Preview organisation</button></div>
+    <div id="organisationTree" class="organiser-tree"><p class="empty">No organisation plan yet.</p></div>
+    <div class="action-row"><button id="downloadOrganisedBtn" class="primary" disabled>↓ Download organised ZIP</button><button id="copyLocalBtn" class="secondary" hidden disabled>Copy to local folder</button></div>
+    <p class="safety">✓ Original files are never moved, overwritten or deleted.</p>
+  </section>
+  <section id="duplicates" class="glass panel"><div class="section-head"><h2>Duplicate finder</h2><span id="duplicateStatus" class="tag">Not scanned</span></div>
+    <div class="mini-stats"><div><span>Duplicate copies</span><strong id="duplicateCount">0</strong></div><div><span>Potential space savings</span><strong id="recoverableStorage">0 B</strong></div><div><span>Duplicate groups</span><strong id="duplicateGroups">0</strong></div></div>
+    <p class="muted" id="duplicateNote">Compares SHA-256 hashes for matching file sizes.</p><div id="duplicateList"><p class="empty">Scan a folder to find identical files.</p></div>
+  </section>
+  <section id="storage" class="glass panel"><div class="section-head"><h2>Storage analytics</h2><span class="tag" id="storageStatus">Not scanned</span></div>
+    <div class="mini-stats"><div><span>Total storage</span><strong id="analyticsTotal">0 B</strong></div><div><span>Average file size</span><strong id="averageFileSize">0 B</strong></div><div><span>Largest file</span><strong id="largestFileSize">0 B</strong></div></div>
+    <div class="analytics-grid"><div class="chart-box"><div id="storageChart" class="donut"><div><strong id="chartTotal">0 B</strong><small>Total storage</small></div></div><div id="storageLegend" class="legend"></div></div>
+    <div><h3>Top 5 largest files</h3><div id="largestFilesList"><p class="empty">No files scanned.</p></div></div></div>
+  </section>
+  <section id="activity" class="glass panel"><div class="section-head"><h2>Recent activity</h2><button id="clearHistory" class="secondary">Clear history</button></div><div id="activityList"><p class="empty">No recent activity.</p></div></section>
+  <section id="settings" class="glass panel"><h2>Settings</h2><div class="setting"><div><strong>Reduce motion</strong><p class="muted">Disable animations and smooth scrolling.</p></div><input type="checkbox" id="reduceMotion" aria-label="Reduce motion"></div><div class="setting"><div><strong>Privacy</strong><p class="muted">Selected files are processed locally. Only activity counts and settings are retained in this browser.</p></div><span class="tag">Local</span></div><p class="muted" id="desktopHelp">Web mode supports previews, duplicate discovery and ZIP exports. Use the desktop launcher for direct local folder copying.</p></section>
+  <footer>FileFlow · Smart file management</footer>
+</main></div>
+<input id="folderInput" type="file" webkitdirectory multiple hidden>
+<dialog id="previewDialog"><div class="modal-head"><div><h2 id="previewName">File preview</h2><p id="previewInfo" class="muted"></p></div><button id="closePreview" class="secondary" aria-label="Close preview">✕</button></div><div id="previewBody"></div><div class="action-row"><button id="saveFileBtn" class="primary">↓ Download file</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="css/js/core.js"></script>
+<script src="css/js/script.js"></script>
+</body>
+</html>
